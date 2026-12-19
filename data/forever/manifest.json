@@ -5,14 +5,14 @@
   "versions": [
     {
       "version": "1.60.1",
-      "clientVersion": "1.60.1.70959",
-      "build": "70959",
-      "commit": "3d8abb1da73acd38e412e24fb3f99454a6392346",
-      "commitDate": "2026-11-17T15:31:28Z",
+      "clientVersion": "1.60.1.71542",
+      "build": "71542",
+      "commit": "d3c9f5a2632e742b0314bd01ac547abf30d4b8f5",
+      "commitDate": "2026-12-18T01:01:32Z",
       "file": "snapshots/1.60.1.json.gz",
       "stats": {
-        "systems": 642,
-        "functions": 5146,
+        "systems": 643,
+        "functions": 5147,
         "methods": 1487,
         "events": 1816,
         "enumerations": 900,
@@ -21,9 +21,9 @@
       },
       "resourceFile": "resources/1.60.1.json.gz",
       "resourceCounts": {
-        "symbol": 54666,
+        "symbol": 54677,
         "template": 3285,
-        "mixin": 3039,
+        "mixin": 3040,
         "frame": 2420,
         "cvar": 291,
         "atlas": 2589

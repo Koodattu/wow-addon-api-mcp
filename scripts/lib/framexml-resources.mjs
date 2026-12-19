@@ -202,7 +202,8 @@ export async function extractFrameXmlResources(sourceRoot, tocFiles, { allowPart
   }
 
   function resolveInclude(from, target, addon) {
-    const replaced = target.replaceAll('[Family]', family).replaceAll('[Game]', game).replaceAll('\\', '/');
+    const replaced = target.replaceAll('[Family]', family).replaceAll('[Game]', game)
+      .replaceAll('[RegionalTextLocale]', 'enUS').replaceAll('\\', '/');
     if (/^Interface\//i.test(replaced)) {
       const file = sourcePath(path.resolve(sourceRoot, replaced));
       if (!file) return incomplete(relative(from), 'Missing source include: ' + relative(from) + ' -> ' + target);
@@ -233,7 +234,7 @@ export async function extractFrameXmlResources(sourceRoot, tocFiles, { allowPart
       const conditions = Object.fromEntries([...raw.matchAll(/\[(AllowLoad(?:GameType)?|ExcludeLoadGameType)\s+([^\]]+)\]/gi)]
         .map((match) => [match[1], match[2]]));
       if (!allowed(conditions, channel)) continue;
-      const target = raw.replace(/\[(?!Family\]|Game\])[^\]]+\]/g, '').trim();
+      const target = raw.replace(/\[(?!Family\]|Game\]|RegionalTextLocale\])[^\]]+\]/g, '').trim();
       if (target) await include(resolveInclude(toc, target, addon), addon);
     }
   }

@@ -107,7 +107,7 @@ For example, call `lookup_api` with either of these argument objects:
 `compare_api` and `diff_versions` require `from_channel`, `from_version`, `to_channel`, and `to_version`. They can compare builds within one game or across games:
 
 ```json
-{"name":"C_GamepadTargeting.Enable","from_channel":"retail","from_version":"latest","to_channel":"forever","to_version":"latest"}
+{"name":"C_SwingTimer.EnableRangeCheck","from_channel":"retail","from_version":"latest","to_channel":"forever","to_version":"latest"}
 ```
 
 Across games, added/removed means present only in the target/source catalog; it does not establish a chronological API change. `get_api_history` requires one `channel` and accepts optional `from_version` and `to_version` bounds. It never mixes game histories.
@@ -118,7 +118,9 @@ For Codex projects, an `AGENTS.md` instruction can make the intended targets exp
 
 Supplementary tools require `query`, `channel`, and `version`, and accept optional `kind` (`symbol`, `template`, `mixin`, `frame`, `cvar`, or `atlas`), `limit`, and `offset`. Follow `nextOffset` to retrieve more matches. For example, use `lookup_resource` with `query: "BackdropTemplate"`, `kind: "template"`, `channel: "retail"`, and `version: "latest"` to inspect inheritance and attached mixins.
 
-All 27 bundled retail patches have supplementary resource archives. The 11 snapshots from `10.0.0` through `10.2.7` report partial coverage with explicit missing or ambiguous include paths; the 16 later snapshots have complete coverage of the selected source graph. Complete source extraction does not mean complete runtime coverage. Resource archives load separately on demand, so API history queries do not inflate them.
+Every bundled Retail patch has a supplementary resource archive. Snapshots from `10.0.0` through `10.2.7` list missing or ambiguous includes. Later snapshots cover the full selected source graph. The extractor resolves `[RegionalTextLocale]` to `enUS` for reproducible builds. Use a runtime snapshot for observations from a specific client locale.
+
+Resource archives load on demand, so API history queries do not load them.
 
 Forever resources use the Mainline family and Camelot game filters. The initial beta resource archive reports partial coverage because `Blizzard_FrameXML/Camelot/EquipmentFlyout.xml` refers to `EquipmentFlyout.lua`, which exists at both the sibling and addon-root locations. Results retain the exact issue rather than guessing which include wins. Generated API documentation extraction is unaffected. See [the Forever audit](FOREVER.md).
 
