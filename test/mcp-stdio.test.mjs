@@ -70,6 +70,20 @@ test('Retail compatibility mode serves the bundled docs over MCP stdio', { timeo
     const comparisonText = comparison.content.find((item) => item.type === 'text').text;
     assert.match(comparisonText, /Status: added/);
 
+    const page = async (offset) => {
+      const response = await client.callTool({
+        name: 'diff_versions',
+        arguments: { from_version: '12.1.0', to_version: '12.1.7', limit: 100, offset },
+      });
+      assert.ok(!response.isError);
+      return response.content[0].text;
+    };
+    const first = await page(0);
+    assert.match(first, /nextOffset: 100\b/);
+    const second = await page(100);
+    const entries = (text) => text.split('\n').filter((line) => line.startsWith('- ['));
+    assert.equal(new Set([...entries(first), ...entries(second)]).size, 200);
+
     const resource = await client.callTool({ name: 'lookup_resource', arguments: { query: 'BackdropTemplate', kind: 'template' } });
     const resourceText = resource.content.find((item) => item.type === 'text').text;
     assert.match(resourceText, /BackdropTemplateMixin/);

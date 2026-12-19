@@ -270,10 +270,11 @@ export async function createServer({ manifestPath, channel: restrictedChannel, p
       kind: z.enum(KINDS).optional().describe('Optional result category'),
       namespace: z.string().optional().describe('Optional exact C_ namespace'),
       change: z.enum(['all', 'added', 'removed', 'changed']).default('all').describe('Change type filter'),
-      limit: z.number().int().min(1).max(100).default(50).describe('Maximum listed changes'),
+      limit: z.number().int().min(1).max(100).default(50).describe('Maximum listed changes (1-100)'),
+      offset: z.number().int().min(0).default(0).describe('Use nextOffset from the previous diff with the same targets and filters'),
     },
-  }, async ({ from_channel, from_version, to_channel, to_version, kind, namespace, change, limit }) => textResponse(formatVersionDiff(
-    await diffVersions(selectCatalog(from_channel), from_version, to_version, { kind, namespace, change, limit, toCatalog: selectCatalog(to_channel) }),
+  }, async ({ from_channel, from_version, to_channel, to_version, kind, namespace, change, limit, offset }) => textResponse(formatVersionDiff(
+    await diffVersions(selectCatalog(from_channel), from_version, to_version, { kind, namespace, change, limit, offset, toCatalog: selectCatalog(to_channel) }),
   )));
 
   server.registerTool('get_api_history', {

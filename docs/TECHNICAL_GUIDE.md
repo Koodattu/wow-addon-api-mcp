@@ -84,7 +84,7 @@ The server exposes these tools:
 | `get_event` | Show an event and its payload |
 | `search_restrictions` | Find security-, taint-, secret-, combat-, and aura-restricted APIs |
 | `compare_api` | Compare one exact API between two explicit channel/version pairs |
-| `diff_versions` | List added, removed, and structurally changed APIs, optionally by kind or namespace |
+| `diff_versions` | List added, removed, and structurally changed APIs, optionally by kind or namespace. Pages default to 50 entries (maximum 100). Pass `nextOffset` as `offset` with the same exact builds and filters until no next offset appears. |
 | `get_api_history` | Show when an exact API appeared, disappeared, or changed |
 | `lookup_resource` | Find exact supplementary resource names and their source declarations/references |
 | `search_resources` | Search supplementary resource names with category filters and pagination |
