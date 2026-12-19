@@ -89,6 +89,20 @@ test('compares pinned API fixtures and histories without blending version snapsh
   assert.ok(diff.changes.some((entry) => entry.identity === 'C_UnitAuras.AddAuraSound' && entry.status === 'added'));
   assert.ok(diff.changes.some((entry) => entry.identity === 'C_UnitAuras.AddPrivateAuraAppliedSound' && entry.status === 'removed'));
 
+  const removed = diff.changes.filter((entry) => entry.status === 'removed');
+  const page = (offset) => diffVersions(catalog, '12.0.7', '12.1.0', {
+    namespace: 'C_UnitAuras', change: 'removed', limit: 2, offset,
+  });
+  const first = await page(0);
+  assert.equal(first.nextOffset, 2);
+  const last = await page(first.nextOffset);
+  assert.equal(last.nextOffset, null);
+  assert.equal(last.matching, 3);
+  assert.deepEqual([...first.changes, ...last.changes], removed);
+  const empty = await page(4);
+  assert.deepEqual(empty.changes, []);
+  assert.equal(empty.truncated, false);
+
   const history = await apiHistory(catalog, 'AuraContainer', { kind: 'widget' });
   assert.deepEqual(history.transitions.map((entry) => [entry.version.version, entry.status]), [
     ['12.0.7', 'absent'],

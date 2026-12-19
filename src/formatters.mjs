@@ -92,9 +92,12 @@ export function formatVersionDiff(result) {
     '',
     ...result.changes.map((entry) => `- [${entry.status}] ${entry.entryKind}: ${entry.identity}`),
   ];
-  if (result.filters.change !== 'all') lines.splice(4, 0, `Showing ${result.matching} ${result.filters.change} entries.`, '');
+  if (result.filters.change !== 'all') lines.splice(4, 0, `Matching ${result.filters.change} entries: ${result.matching}.`, '');
   if (result.from.channel !== result.to.channel) lines.splice(3, 0, 'Cross-channel comparison: added/removed means present only in the target/source catalog, not a chronological API change.');
-  if (result.truncated) lines.push('', `Results truncated; increase limit up to 100 (matching ${result.matching}).`);
+  if (result.offset || result.truncated) {
+    lines.push('', `Returned ${result.changes.length} of ${result.matching} matching entries (offset: ${result.offset}).`);
+  }
+  if (result.truncated) lines.push(`More results available; nextOffset: ${result.nextOffset}. Pass this as offset with the same targets and filters.`);
   return lines.join('\n');
 }
 
