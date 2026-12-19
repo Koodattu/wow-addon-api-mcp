@@ -83,6 +83,23 @@ test('keeps nested XML templates, dynamic children, and client conditions distin
   assert.throws(() => parseResourceXml('<Ui><Frame></Ui>'), /Unbalanced XML/);
 });
 
+test('resolves regional text locale includes within the source checkout', async (t) => {
+  const root = await mkdtemp(path.join(os.tmpdir(), 'wow-resources-test-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const addon = path.join(root, 'Interface', 'AddOns', 'Example');
+  await mkdir(path.join(addon, 'enUS'), { recursive: true });
+  const toc = path.join(addon, 'Example.toc');
+  await writeFile(toc, '[RegionalTextLocale]\\LoadLocale.lua');
+  await writeFile(path.join(addon, 'enUS', 'LoadLocale.lua'), 'function LoadLocale() end');
+  const result = await extractFrameXmlResources(root, [toc]);
+  assert.equal(result.coverage.status, 'complete');
+  assert.ok(result.entries.some((entry) => entry.name === 'LoadLocale'
+    && entry.sourceFile === 'Interface/AddOns/Example/enUS/LoadLocale.lua'));
+
+  await writeFile(toc, '[RegionalTextLocale]/../../../../../Outside.lua');
+  await assert.rejects(extractFrameXmlResources(root, [toc]), /Source include leaves checkout/);
+});
+
 test('selects mainline TOCs and resolves both source include conventions deterministically', async (t) => {
   const root = await mkdtemp(path.join(os.tmpdir(), 'wow-resources-test-'));
   t.after(() => rm(root, { recursive: true, force: true }));

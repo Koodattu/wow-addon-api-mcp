@@ -84,7 +84,7 @@ test('default MCP exposes both channels with required per-call targets and no im
     assert.equal((await client.callTool({ name: 'get_api_history', arguments: { name: 'GetTime', channel: 'forever', from_version: retail.entry().version } })).isError, true);
 
     const target = { from_channel: 'retail', from_version: retail.entry().clientVersion, to_channel: 'forever', to_version: forever.entry().clientVersion };
-    for (const [name, args] of [['compare_api', { name: 'C_GamepadTargeting.Enable' }], ['diff_versions', { namespace: 'C_GamepadTargeting' }]]) {
+    for (const [name, args] of [['compare_api', { name: 'C_SwingTimer.EnableRangeCheck' }], ['diff_versions', { namespace: 'C_SwingTimer' }]]) {
       const result = await call(name, { ...args, ...target });
       assert.match(result, /Cross-channel comparison/);
       assert.ok(result.includes(retail.entry().clientVersion));
@@ -96,15 +96,22 @@ test('default MCP exposes both channels with required per-call targets and no im
   } finally { await client.close(); }
 });
 
+test('Retail added gamepad targeting in 12.1.7 and matches Forever for Enable', async () => {
+  const history = await compareApi(retail, 'C_GamepadTargeting.Enable', '12.1.5', '12.1.7', 'function');
+  assert.equal(history.comparisons[0].status, 'added');
+  const shared = await compareApi(retail, 'C_GamepadTargeting.Enable', '12.1.7', '1.60.1', 'function', forever);
+  assert.equal(shared.comparisons[0].status, 'unchanged');
+});
+
 test('cross-channel comparisons preserve direction, exact identities, and target restrictions', async () => {
-  const forward = await compareApi(retail, 'C_GamepadTargeting.Enable', 'latest', 'latest', 'function', forever);
+  const forward = await compareApi(retail, 'C_SwingTimer.EnableRangeCheck', 'latest', 'latest', 'function', forever);
   assert.equal(forward.comparisons[0].status, 'added');
-  const reverse = await compareApi(forever, 'C_GamepadTargeting.Enable', 'latest', 'latest', 'function', retail);
+  const reverse = await compareApi(forever, 'C_SwingTimer.EnableRangeCheck', 'latest', 'latest', 'function', retail);
   assert.equal(reverse.comparisons[0].status, 'removed');
   const restricted = await compareApi(retail, 'C_UnitAuras.GetAuraDataByIndex', 'latest', 'latest', 'function', forever);
   assert.equal(restricted.comparisons[0].before.metadata.RequiresUnitAuraAccess, true);
   assert.equal(restricted.comparisons[0].after.metadata.RequiresUnitAuraAccess, true);
-  const diff = await diffVersions(retail, 'latest', 'latest', { toCatalog: forever, namespace: 'C_GamepadTargeting' });
+  const diff = await diffVersions(retail, 'latest', 'latest', { toCatalog: forever, namespace: 'C_SwingTimer' });
   assert.ok(diff.counts.added > 0);
   assert.equal(diff.from.channel, 'retail');
   assert.equal(diff.to.channel, 'forever');
